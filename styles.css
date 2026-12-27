@@ -87,3 +87,4 @@ dialog .hint { margin: 0.4rem 0 1rem; }
 dialog .status:not(:empty) { margin-bottom: 1rem; font-weight: 600; }
 dialog button { display: block; width: 100%; margin-top: 0.5rem; text-align: center; }
 main > p + .second { margin-top: 1rem; }
+.steps { display: flex; justify-content: space-between; margin: -0.5rem 0 0.5rem; }

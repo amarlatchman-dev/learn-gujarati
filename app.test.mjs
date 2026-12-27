@@ -61,3 +61,15 @@ test("feedback names the phrase and survives being put in a link", () => {
   assert.equal(new URL(issueUrl(entry)).searchParams.get("body"), text);
   assert.doesNotMatch(feedbackText({ note: "Jaldi aavo" }), /undefined/);
 });
+
+test("going back and missing a phrase again adds only one repeat quiz", () => {
+  const steps = buildLesson(lessons[0], "refresh");
+  addRusty(steps, 0, "kemChho");
+  addRusty(steps, 0, "kemChho");
+  requeue(steps, 0, "kemChho");
+  const quizzes = () => steps.filter((s) => s.type === "quiz");
+  assert.equal(quizzes().length, 1);
+  quizzes()[0].seen = true;
+  requeue(steps, 0, "kemChho");
+  assert.equal(quizzes().length, 2);
+});

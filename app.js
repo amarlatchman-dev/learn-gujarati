@@ -84,12 +84,19 @@ function home(focus = true) {
   app.querySelector("#script").addEventListener("change", (e) => { state.script = e.target.checked; save(); });
 }
 
-const next = () => { run.at++; step(); };
+const next = () => { run.steps[run.at].seen = true; run.at++; step(); };
+const back = () => { run.at--; step(); };
+// Skipping is for cards already done, or any card in a lesson finished before.
+const canSkip = () => run.steps[run.at].seen || state.done.includes(run.lesson?.id);
 
 function frame(body) {
   const pct = Math.round((run.at / run.steps.length) * 100);
   show(`<header class="bar"><button class="quiet" data-exit>Leave</button>
-    <div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></header>${body}`);
+    <div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></header>
+    <nav class="steps" aria-label="Cards"><button class="quiet" data-back ${run.at ? "" : "disabled"}>Back</button>
+      ${canSkip() ? `<button class="quiet" data-skip>Skip</button>` : ""}</nav>${body}`);
+  on("[data-back]", back);
+  on("[data-skip]", () => { run.at++; step(); });
   on("[data-exit]", () => home());
   wirePlayers();
 }
@@ -177,8 +184,10 @@ function finish() {
   show(`<section class="hero"><h1 tabindex="-1">${lesson ? "Bahu saras!" : "Practice done"}</h1>
     <p>${lesson ? `Very good! You can now ${lesson.win}.` : state.weak.length ? `${state.weak.length} still tricky. They'll be here next time.` : "Nothing tricky left. Nicely done."}</p>
     <button class="main" data-home>Done</button></section>
+    <button class="quiet" data-back>Back to the last card</button>
     ${lesson ? `<h2>Try it today</h2><p>Say this to someone who speaks Gujarati:</p><div class="card">${words(lesson.talk[0].good)}<p class="meaning">${phrases[lesson.talk[0].good].en}</p>${players(lesson.talk[0].good)}</div>` : ""}`);
   on("[data-home]", () => home());
+  on("[data-back]", back);
   wirePlayers();
 }
 
