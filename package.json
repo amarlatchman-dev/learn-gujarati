@@ -1,0 +1,11 @@
+{
+  "name": "learn-gujarati",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Conversation-first Gujarati for new learners and heritage speakers",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  }
+}
