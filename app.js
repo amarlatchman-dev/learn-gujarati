@@ -215,6 +215,7 @@ async function finishRecording() {
   await stop();
 }
 
+navigator.serviceWorker?.register("sw.js").catch(() => { /* still works online */ });
 audio.initVoices(() => { if (view === "home") home(false); });
 audio.loadRecorded().catch(() => {}).then(() => { if (view === "home") home(false); });
 home();

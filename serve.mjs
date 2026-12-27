@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 
 const js = "text/javascript";
-const files = { "index.html": "text/html", "styles.css": "text/css", "app.js": js, "audio.js": js, "content.js": js, "session.js": js };
+const files = { "index.html": "text/html", "styles.css": "text/css", "app.js": js, "audio.js": js, "content.js": js, "session.js": js, "sw.js": js, "manifest.webmanifest": "application/manifest+json", "icon-180.png": "image/png", "icon-512.png": "image/png" };
 const port = Number(process.env.PORT) || 4173;
 
 createServer(async (req, res) => {
