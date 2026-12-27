@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone so lessons work without a connection.
 // Online, the newest version always wins; the copy is only used as a fallback.
-const CACHE = "learn-gujarati-v1";
-const FILES = ["./", "styles.css", "app.js", "audio.js", "content.js", "session.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+const CACHE = "learn-gujarati-v2";
+const FILES = ["./", "styles.css", "app.js", "audio.js", "content.js", "session.js", "feedback.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

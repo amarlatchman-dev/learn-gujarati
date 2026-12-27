@@ -71,3 +71,19 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--marigold); 
 .live:hover { background: var(--madder-deep); }
 .error:not(:empty) { margin-top: 1rem; color: var(--bad); font-weight: 600; }
 h1 + p { margin-top: 0.5rem; }
+
+.fix { display: block; margin: 0.75rem 0 0 -0.6rem; }
+dialog { width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; border: 0; border-radius: 1.25rem; padding: 1.5rem; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: #2a1a26a6; }
+dialog h2 { margin: 0 0 0.5rem; font-size: 1.5rem; }
+dialog fieldset { border: 0; padding: 0; margin: 1rem 0; }
+dialog legend { padding: 0; }
+dialog legend, dialog label[for] { font-weight: 650; }
+dialog fieldset label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+dialog input { width: 1.2rem; height: 1.2rem; accent-color: var(--madder); }
+textarea { display: block; width: 100%; margin-top: 0.5rem; padding: 0.75rem; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--soft); border-radius: 0.75rem; resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+dialog .hint { margin: 0.4rem 0 1rem; }
+dialog .status:not(:empty) { margin-bottom: 1rem; font-weight: 600; }
+dialog button { display: block; width: 100%; margin-top: 0.5rem; text-align: center; }
+main > p + .second { margin-top: 1rem; }

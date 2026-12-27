@@ -27,6 +27,10 @@ For each phrase the app uses the first of these it finds:
 
 Recordings and progress stay in your browser.
 
+## Feedback
+
+Every phrase has a **Suggest a fix** button, and the phrasebook has **Suggest a new phrase**. Suggestions go out through the phone's share menu, as copied text, or as a public GitHub issue. The app itself collects nothing.
+
 ## Changing the lessons
 
 All phrases and conversations are in `content.js`. The Gujarati has not yet been checked by a fluent speaker, so please have one review it before sharing the app widely.

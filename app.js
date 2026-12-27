@@ -1,6 +1,7 @@
 import { phrases, lessons } from "./content.js";
 import { buildLesson, requeue, addRusty, quizOptions, shuffle } from "./session.js";
 import * as audio from "./audio.js";
+import { openFeedback } from "./feedback.js";
 
 const KEY = "learn-gujarati";
 const fresh = () => ({ path: null, done: [], weak: [], known: [], script: false });
@@ -25,7 +26,9 @@ const words = (id) => `<span class="say">${phrases[id].say}</span>${state.script
 const hear = (id, slow) => audio.play(id, phrases[id].gu, slow);
 const players = (id) => audio.canHear(id)
   ? `<div class="players"><button class="play" data-play="${id}">Play</button><button class="quiet" data-slow="${id}">Slower</button></div>` : "";
+const fix = (id) => `<button class="quiet fix" data-fix="${id}">Suggest a fix</button>`;
 function wirePlayers() {
+  on("[data-fix]", (el) => openFeedback(el.dataset.fix));
   on("[data-play]", (el) => hear(el.dataset.play));
   on("[data-slow]", (el) => hear(el.dataset.slow, true));
 }
@@ -102,7 +105,7 @@ function step() {
 function teach({ id }) {
   const p = phrases[id];
   frame(`<section class="card"><h1 tabindex="-1">${words(id)}</h1><p class="meaning">${p.en}</p>
-    ${players(id)}${p.note ? `<p class="note">${p.note}</p>` : ""}</section>
+    ${players(id)}${p.note ? `<p class="note">${p.note}</p>` : ""}${fix(id)}</section>
     <p class="hint">Say it out loud once or twice.</p><button class="main" data-next>I said it</button>`);
   on("[data-next]", next);
   hear(id);
@@ -111,7 +114,7 @@ function teach({ id }) {
 function recall({ id }) {
   const p = phrases[id];
   frame(`<section class="card"><h1 tabindex="-1">${words(id)}</h1>${players(id)}
-    <div id="answer" hidden><p class="meaning">${p.en}</p>${p.note ? `<p class="note">${p.note}</p>` : ""}</div></section>
+    <div id="answer" hidden><p class="meaning">${p.en}</p>${p.note ? `<p class="note">${p.note}</p>` : ""}${fix(id)}</div></section>
     <div id="actions"><p class="hint">What does it mean?</p><button class="main" data-reveal>Show meaning</button></div>`);
   on("[data-reveal]", () => {
     app.querySelector("#answer").hidden = false;
@@ -137,7 +140,8 @@ function choose(good, message) {
     else if (!retry) markKnown(good);
     app.querySelector("#words")?.removeAttribute("hidden");
     app.querySelector("[data-peek]")?.remove();
-    app.querySelector("#feedback").innerHTML = `<p><strong>${right ? "Yes." : "Not quite."}</strong> ${message}</p><button class="main" data-next>Continue</button>`;
+    app.querySelector("#feedback").innerHTML = `<p><strong>${right ? "Yes." : "Not quite."}</strong> ${message}</p><button class="main" data-next>Continue</button>${fix(good)}`;
+    on("#feedback [data-fix]", (b) => openFeedback(b.dataset.fix));
     on("[data-next]", next);
     app.querySelector("[data-next]").focus();
     return right;
@@ -183,14 +187,16 @@ function book(message = "") {
   const y = window.scrollY;
   show(`<header class="bar"><button class="quiet" data-exit>Back</button></header><h1 tabindex="-1">Phrasebook</h1>
     <p>Record a parent, grandparent or friend saying a phrase, and their voice is used in every lesson. Recordings stay in this browser.</p>
+    <button class="second" data-idea>Suggest a new phrase</button>
     <p class="error" role="alert">${message}</p>
     ${lessons.map((l) => `<h2>${l.title}</h2><div class="list">${l.phrases.map((id) => `<div class="entry"><div>${words(id)}<span class="en">${phrases[id].en}</span></div>
       <div class="tools">${audio.canHear(id) ? `<button class="quiet" data-play="${id}" aria-label="Play ${phrases[id].say}">Play</button>` : ""}
-      ${audio.recorded.has(id) ? `<button class="quiet" data-remove="${id}" aria-label="Delete recording of ${phrases[id].say}">Delete recording</button>` : `<button class="quiet" data-rec="${id}" aria-label="Record ${phrases[id].say}">Record</button>`}</div></div>`).join("")}</div>`).join("")}`, !message && !book.keep);
+      ${audio.recorded.has(id) ? `<button class="quiet" data-remove="${id}" aria-label="Delete recording of ${phrases[id].say}">Delete recording</button>` : `<button class="quiet" data-rec="${id}" aria-label="Record ${phrases[id].say}">Record</button>`}<button class="quiet" data-fix="${id}" aria-label="Suggest a fix for ${phrases[id].say}">Fix</button></div></div>`).join("")}</div>`).join("")}`, !message && !book.keep);
   if (book.keep) window.scrollTo(0, y);
   book.keep = false;
   const refresh = (m) => { book.keep = true; book(m); if (m) window.scrollTo(0, 0); };
   wirePlayers();
+  on("[data-idea]", () => openFeedback());
   on("[data-exit]", async () => { if (stopRecording) await finishRecording().catch(() => {}); home(); });
   on("[data-remove]", async (el) => {
     if (!confirm("Delete this recording? It can't be recovered.")) return;

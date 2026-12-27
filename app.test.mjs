@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { phrases, lessons } from "./content.js";
 import { buildLesson, requeue, addRusty, quizOptions, phraseIds } from "./session.js";
 import { toDevanagari } from "./audio.js";
+import { feedbackText, issueUrl } from "./feedback.js";
 
 test("every phrase is complete and taught exactly once", () => {
   for (const id of phraseIds) {
@@ -51,4 +52,12 @@ test("quiz options are unique and include the answer", () => {
 
 test("Hindi fallback converts the script", () => {
   assert.equal(toDevanagari("કેમ છો?"), "केम छो?");
+});
+
+test("feedback names the phrase and survives being put in a link", () => {
+  const entry = { id: "aavjo", kind: "We'd say it differently", note: "પાછા આવજો & soon #1" };
+  const text = feedbackText(entry);
+  assert.match(text, /Aavjo \(આવજો\)/);
+  assert.equal(new URL(issueUrl(entry)).searchParams.get("body"), text);
+  assert.doesNotMatch(feedbackText({ note: "Jaldi aavo" }), /undefined/);
 });
